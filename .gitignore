@@ -1,0 +1,17 @@
+node_modules/
+*.vsix
+dist/
+coverage/
+*.log
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.vscode/*
+!.vscode/launch.json
+.idea/
+.DS_Store
+Thumbs.db

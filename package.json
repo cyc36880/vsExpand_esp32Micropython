@@ -1,0 +1,355 @@
+{
+  "name": "esp32-micropython-files",
+  "displayName": "ESP32 MicroPython Files",
+  "description": "在 VS Code 中编辑和传输 ESP32 的 MicroPython 文件，运行程序并使用串口终端。",
+  "version": "0.5.3",
+  "publisher": "local-esp32",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "连接设备时会启动工作区配置的 Python 解释器。"
+    },
+    "virtualWorkspaces": false
+  },
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "python -B tests/test_device.py && python -B tests/test_features.py && node tests/test_provider.js && node tests/test_transfers.js",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.7.1"
+  },
+  "activationEvents": [
+    "onFileSystem:esp32-mpy"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "esp32MicroPython",
+          "title": "ESP32 MicroPython",
+          "icon": "resources/chip.svg"
+        }
+      ]
+    },
+    "views": {
+      "esp32MicroPython": [
+        {
+          "id": "esp32MicroPython.files",
+          "name": "设备文件"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "esp32MicroPython.files",
+        "contents": "连接通过 USB 接入的 MicroPython 开发板。\n[连接 ESP32](command:esp32MicroPython.connect)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "esp32MicroPython.connect",
+        "title": "连接 ESP32",
+        "category": "ESP32 MicroPython",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "esp32MicroPython.disconnect",
+        "title": "断开 ESP32",
+        "category": "ESP32 MicroPython",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "esp32MicroPython.refresh",
+        "title": "刷新设备文件",
+        "category": "ESP32 MicroPython",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "esp32MicroPython.newFile",
+        "title": "在根目录新建文件",
+        "category": "ESP32 MicroPython",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "esp32MicroPython.newFolder",
+        "title": "在根目录新建文件夹",
+        "category": "ESP32 MicroPython",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "esp32MicroPython.delete",
+        "title": "删除",
+        "category": "ESP32 MicroPython",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "esp32MicroPython.run",
+        "title": "在 ESP32 上运行",
+        "category": "ESP32 MicroPython",
+        "icon": "$(play)"
+      },
+      {
+        "command": "esp32MicroPython.stop",
+        "title": "停止程序或释放串口",
+        "category": "ESP32 MicroPython",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "icon": "$(terminal)",
+        "title": "连接串口终端",
+        "command": "esp32MicroPython.terminal",
+        "category": "ESP32 MicroPython"
+      },
+      {
+        "icon": "$(debug-restart)",
+        "title": "重启 ESP32 并运行启动脚本",
+        "command": "esp32MicroPython.boot",
+        "category": "ESP32 MicroPython"
+      },
+      {
+        "icon": "$(cloud-upload)",
+        "title": "上传文件…",
+        "command": "esp32MicroPython.upload",
+        "category": "ESP32 MicroPython"
+      },
+      {
+        "title": "上传文件夹…",
+        "command": "esp32MicroPython.uploadFolder",
+        "category": "ESP32 MicroPython",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "icon": "$(cloud-download)",
+        "title": "从 ESP32 下载所选文件或文件夹",
+        "command": "esp32MicroPython.download",
+        "category": "ESP32 MicroPython"
+      },
+      {
+        "command": "esp32MicroPython.copyContent",
+        "title": "复制设备文件内容",
+        "category": "ESP32 MicroPython",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "esp32MicroPython.newFileHere",
+        "title": "新建文件",
+        "category": "ESP32 MicroPython",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "esp32MicroPython.newFolderHere",
+        "title": "新建文件夹",
+        "category": "ESP32 MicroPython",
+        "icon": "$(new-folder)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "esp32MicroPython.run",
+          "when": "resourceScheme == esp32-mpy && resourceExtname == .py && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp32MicroPython.stop",
+          "when": "resourceScheme == esp32-mpy && esp32MicroPython.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp32MicroPython.boot",
+          "when": "resourceScheme == esp32-mpy && resourceExtname == .py && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "esp32MicroPython.stop",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.running",
+          "group": "navigation@0"
+        },
+        {
+          "command": "esp32MicroPython.connect",
+          "when": "view == esp32MicroPython.files && !esp32MicroPython.connected",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp32MicroPython.newFile",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp32MicroPython.newFolder",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@2"
+        },
+        {
+          "command": "esp32MicroPython.refresh",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@3"
+        },
+        {
+          "command": "esp32MicroPython.disconnect",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected",
+          "group": "navigation@4"
+        },
+        {
+          "command": "esp32MicroPython.terminal",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "esp32MicroPython.upload",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@5"
+        },
+        {
+          "command": "esp32MicroPython.uploadFolder",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "device@2"
+        },
+        {
+          "command": "esp32MicroPython.download",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "navigation@6"
+        },
+        {
+          "command": "esp32MicroPython.boot",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "device@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "esp32MicroPython.run",
+          "when": "view == esp32MicroPython.files && viewItem == devicePython && !esp32MicroPython.running",
+          "group": "1_run"
+        },
+        {
+          "command": "esp32MicroPython.newFileHere",
+          "when": "view == esp32MicroPython.files && viewItem =~ /^(deviceRoot|deviceFolder)$/ && !esp32MicroPython.running",
+          "group": "1_create@1"
+        },
+        {
+          "command": "esp32MicroPython.newFolderHere",
+          "when": "view == esp32MicroPython.files && viewItem =~ /^(deviceRoot|deviceFolder)$/ && !esp32MicroPython.running",
+          "group": "1_create@2"
+        },
+        {
+          "command": "esp32MicroPython.delete",
+          "when": "view == esp32MicroPython.files && !esp32MicroPython.running && viewItem =~ /^(deviceFolder|devicePython|deviceFile)$/",
+          "group": "2_delete"
+        },
+        {
+          "command": "esp32MicroPython.upload",
+          "when": "view == esp32MicroPython.files && viewItem =~ /^(deviceRoot|deviceFolder)$/ && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "1_transfer@1"
+        },
+        {
+          "command": "esp32MicroPython.uploadFolder",
+          "when": "view == esp32MicroPython.files && viewItem =~ /^(deviceRoot|deviceFolder)$/ && esp32MicroPython.connected && !esp32MicroPython.running",
+          "group": "1_transfer@1.5"
+        },
+        {
+          "command": "esp32MicroPython.download",
+          "when": "view == esp32MicroPython.files && esp32MicroPython.connected && !esp32MicroPython.running && viewItem =~ /^(deviceFolder|devicePython|deviceFile)$/",
+          "group": "1_transfer@2"
+        },
+        {
+          "command": "esp32MicroPython.copyContent",
+          "when": "view == esp32MicroPython.files && viewItem != deviceFolder && esp32MicroPython.connected && !esp32MicroPython.running && viewItem =~ /^(deviceFolder|devicePython|deviceFile)$/",
+          "group": "1_transfer@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "esp32MicroPython.run",
+          "when": "resourceScheme == esp32-mpy && resourceExtname == .py && esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.stop",
+          "when": "esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.disconnect",
+          "when": "esp32MicroPython.connected"
+        },
+        {
+          "command": "esp32MicroPython.refresh",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.newFile",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.newFolder",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.delete",
+          "when": "false"
+        },
+        {
+          "command": "esp32MicroPython.terminal",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.boot",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.upload",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.uploadFolder",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.download",
+          "when": "esp32MicroPython.connected && !esp32MicroPython.running"
+        },
+        {
+          "command": "esp32MicroPython.copyContent",
+          "when": "false"
+        },
+        {
+          "command": "esp32MicroPython.newFileHere",
+          "when": "false"
+        },
+        {
+          "command": "esp32MicroPython.newFolderHere",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ESP32 MicroPython",
+      "properties": {
+        "esp32MicroPython.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "scope": "resource",
+          "description": "运行 mpremote 的 Python 解释器路径。支持绝对路径、相对于项目的路径和 ${workspaceFolder}。"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "esp32MicroPython.delete",
+        "key": "delete",
+        "when": "focusedView == esp32MicroPython.files && listFocus && !inputFocus && esp32MicroPython.connected && !esp32MicroPython.running"
+      }
+    ]
+  }
+}
